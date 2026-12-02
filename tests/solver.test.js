@@ -2,3 +2,20 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 test('finds a forced mine from a fully constrained clue', () => { const b = Array(81).fill(''); b[0] = '3'; b[1] = 'F'; b[9] = 'F'; const r = solveBoard(b); assert.ok(r.mines.includes(10)) });
 test('rejects an inconsistent clue', () => { const b = Array(81).fill(''); b[0] = '1';[1, 9, 10].forEach(i => b[i] = '0'); assert.throws(() => solveBoard(b), /Contradiction/) });
 test('does not call unconstrained cells safe', () => { const r = solveBoard(Array(81).fill('')); assert.equal(r.safe.length, 0); assert.equal(r.mines.length, 0) });
+
+test('supports rectangular boards', () => {
+  const b = Array(4 * 5).fill('');
+  b[0] = '1'; b[1] = 'F'; b[5] = 'F';
+  const r = solveBoard(b, 4, 5);
+  assert.ok(r.mines.includes(6));
+});
+test('treats dot cells as unknown, never as zero clues', () => {
+  const b = Array(81).fill('.');
+  const r = solveBoard(b);
+  assert.equal(r.safe.length, 0);
+  assert.equal(r.mines.length, 0);
+  assert.equal(r.hiddenCount, 81);
+});
+test('rejects dimensions outside the supported range', () => {
+  assert.throws(() => solveBoard([], 1, 9), /dimensions/);
+});
