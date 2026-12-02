@@ -23,7 +23,6 @@ test('rejects dimensions outside the supported range', () => {
 
 test('global mine count marks every hidden cell safe when no mines remain', () => {
   const b = Array(9).fill('');
-  b[0] = '0';
   const r = solveBoard(b, 3, 3, 0);
   assert.equal(r.safe.length, 8);
   assert.equal(r.mines.length, 0);
@@ -31,9 +30,8 @@ test('global mine count marks every hidden cell safe when no mines remain', () =
 
 test('global mine count marks every hidden cell as a mine when all remaining cells must be mines', () => {
   const b = Array(9).fill('');
-  b[0] = '0';
-  const r = solveBoard(b, 3, 3, 8);
-  assert.equal(r.mines.length, 8);
+  const r = solveBoard(b, 3, 3, 9);
+  assert.equal(r.mines.length, 9);
   assert.equal(r.safe.length, 0);
 });
 
@@ -45,4 +43,10 @@ test('rejects a global mine count conflicting with confirmed flags', () => {
 
 test('rejects invalid total mine count', () => {
   assert.throws(() => solveBoard(Array(9).fill(''), 3, 3, 10), /Total mines/);
+});
+
+test('rejects global mine totals that conflict with local clue deductions', () => {
+  const b = Array(9).fill('');
+  b[0] = '0';
+  assert.throws(() => solveBoard(b, 3, 3, 9), /global mine count marks every hidden cell/);
 });
