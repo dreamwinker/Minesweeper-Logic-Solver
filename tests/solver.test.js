@@ -19,3 +19,30 @@ test('treats dot cells as unknown, never as zero clues', () => {
 test('rejects dimensions outside the supported range', () => {
   assert.throws(() => solveBoard([], 1, 9), /dimensions/);
 });
+
+
+test('global mine count marks every hidden cell safe when no mines remain', () => {
+  const b = Array(9).fill('');
+  b[0] = '0';
+  const r = solveBoard(b, 3, 3, 0);
+  assert.equal(r.safe.length, 8);
+  assert.equal(r.mines.length, 0);
+});
+
+test('global mine count marks every hidden cell as a mine when all remaining cells must be mines', () => {
+  const b = Array(9).fill('');
+  b[0] = '0';
+  const r = solveBoard(b, 3, 3, 8);
+  assert.equal(r.mines.length, 8);
+  assert.equal(r.safe.length, 0);
+});
+
+test('rejects a global mine count conflicting with confirmed flags', () => {
+  const b = Array(9).fill('');
+  b[0] = 'F';
+  assert.throws(() => solveBoard(b, 3, 3, 0), /Total mine count conflicts/);
+});
+
+test('rejects invalid total mine count', () => {
+  assert.throws(() => solveBoard(Array(9).fill(''), 3, 3, 10), /Total mines/);
+});

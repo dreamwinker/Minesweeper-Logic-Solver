@@ -8,11 +8,20 @@ export function neighbors(index, rows = 9, cols = 9) {
   return result;
 }
 
-export function solveBoard(values, rows = 9, cols = rows) {
+export function solveBoard(values, rows = 9, cols = rows, totalMines = null) {
   if (!Number.isInteger(rows) || !Number.isInteger(cols) || rows < 2 || rows > 30 || cols < 2 || cols > 30)
     throw Error('Board dimensions must be integers from 2 to 30');
   if (!Array.isArray(values) || values.length !== rows * cols) throw Error(`Expected ${rows * cols} cells`);
+  if (totalMines !== null && (!Number.isInteger(totalMines) || totalMines < 0 || totalMines > values.length))
+    throw Error('Total mines must be an integer between 0 and the number of cells');
   const flags = values.map(v => v === 'F');
+  const hiddenCount = values.filter(v => v === '' || v == null || v === '.').length;
+  const confirmedFlags = flags.filter(Boolean).length;
+  if (totalMines !== null) {
+    const remainingMines = totalMines - confirmedFlags;
+    if (remainingMines < 0 || remainingMines > hiddenCount)
+      throw Error('Contradiction: total mine count conflicts with confirmed flags or revealed cells');
+  }
   const hidden = values.map(v => v === '' || v == null || v === '.');
   const rules = [];
   for (let i = 0; i < values.length; i++) {
