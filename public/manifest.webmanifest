@@ -1,0 +1,8 @@
+{
+  "name": "Minesweeper Logic Solver",
+  "short_name": "Minesweeper Solver",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#171717",
+  "theme_color": "#171717"
+}
