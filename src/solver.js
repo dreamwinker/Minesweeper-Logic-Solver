@@ -14,7 +14,6 @@ export function solveBoard(values, rows = 9, cols = rows) {
   if (!Array.isArray(values) || values.length !== rows * cols) throw Error(`Expected ${rows * cols} cells`);
   const flags = values.map(v => v === 'F');
   const hidden = values.map(v => v === '' || v == null || v === '.');
-  const clues = values.map(v => !hidden[values.indexOf(v)] && v !== 'F' ? Number(v) : null);
   const rules = [];
   for (let i = 0; i < values.length; i++) {
     if (values[i] === '' || values[i] == null || values[i] === 'F' || values[i] === '.') continue;
