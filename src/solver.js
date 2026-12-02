@@ -87,6 +87,16 @@ export function solveBoard(values, rows = 9, cols = rows, totalMines = null) {
       else if (mineCounts[k] === solutions) mines.push(cell);
     });
   });
+  if (totalMines !== null) {
+    const remainingMines = totalMines - confirmedFlags;
+    if (remainingMines === 0) {
+      if (mines.length) throw Error('Contradiction: clues require mines but the global mine count leaves none');
+      for (let i = 0; i < hidden.length; i++) if (hidden[i] && !safe.includes(i)) safe.push(i);
+    } else if (remainingMines === hiddenCount) {
+      if (safe.length) throw Error('Contradiction: clues require safe cells but the global mine count marks every hidden cell as a mine');
+      for (let i = 0; i < hidden.length; i++) if (hidden[i] && !mines.includes(i)) mines.push(i);
+    }
+  }
   return {
     safe, mines, frontierCount: frontier.size,
     hiddenCount: hidden.filter(Boolean).length,
