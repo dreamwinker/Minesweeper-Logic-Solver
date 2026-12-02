@@ -24,7 +24,7 @@ test('rejects dimensions outside the supported range', () => {
 test('global mine count marks every hidden cell safe when no mines remain', () => {
   const b = Array(9).fill('');
   const r = solveBoard(b, 3, 3, 0);
-  assert.equal(r.safe.length, 8);
+  assert.equal(r.safe.length, 9);
   assert.equal(r.mines.length, 0);
 });
 

@@ -1,13 +1,13 @@
-import { solveBoard } from './solver.js';
+import { solveBoard, neighbors } from './solver.js';
 import './style.css';
 
 const app = document.querySelector('#app');
-let rows = 9, cols = 9, values = Array(rows * cols).fill('');
+let rows = 9, cols = 9, totalMines = 10, values = Array(rows * cols).fill('');
 let language = 'zh', zeroMode = false, lastResult = null;
 const translations = {
   zh: {
     title:'扫雷逻辑助手', subtitle:'输入已揭开的数字，推理必然安全格与地雷', board:'棋盘输入',
-    dimensions:'棋盘尺寸', rows:'行', cols:'列', clueHelp:'输入 0–8；F 表示你已独立确认的地雷；空白或 . 表示未知。',
+    dimensions:'棋盘尺寸', rows:'行', cols:'列', totalMines:'总雷数', clueHelp:'输入 0–8；F 表示你已独立确认的地雷；空白或 . 表示未知。',
     analyze:'⚡ 开始推理', example:'载入示例', clear:'清空棋盘', zero:'批量录入 0：关闭',
     zeroOn:'批量录入 0：开启（点击已确认的空白格）', paste:'粘贴文本棋盘', pasteHint:'每行一行；数字 0–8、F、.；也可用空格或逗号分隔。',
     apply:'应用文本', result:'推理结果', ready:'请输入线索后开始推理。', safe:'必然安全', mines:'必然地雷',
@@ -22,7 +22,7 @@ const translations = {
   },
   en: {
     title:'Minesweeper Logic Solver', subtitle:'Enter revealed clues to prove safe cells and mines', board:'Board input',
-    dimensions:'Board size', rows:'Rows', cols:'Columns', clueHelp:'Enter 0–8; F means a mine you independently confirmed; blank or . means unknown.',
+    dimensions:'Board size', rows:'Rows', cols:'Columns', totalMines:'Total mines', clueHelp:'Enter 0–8; F means a mine you independently confirmed; blank or . means unknown.',
     analyze:'⚡ Analyze board', example:'Load example', clear:'Clear board', zero:'Zero-entry mode: OFF',
     zeroOn:'Zero-entry mode: ON (tap confirmed empty cells)', paste:'Paste text board', pasteHint:'One row per line; use 0–8, F, .; spaces or commas are also accepted.',
     apply:'Apply text', result:'Reasoning results', ready:'Enter clues, then analyze.', safe:'Guaranteed safe', mines:'Guaranteed mines',
@@ -43,7 +43,7 @@ function render() {
     <div class="top-controls"><button id="language" class="subtle">${language === 'zh' ? 'English' : '中文'}</button><span class="pill">V1.1.0 · ${rows}×${cols}</span></div></header>
   <main>
     <section class="panel"><div class="head"><div><h2>${t('board')}</h2><p>${t('clueHelp')}</p></div><span class="legend">🟩 ${t('safe')}　🟥 ${t('mines')}　⬛ ${t('unknown')}</span></div>
-      <div class="dimensions"><strong>${t('dimensions')}</strong><label>${t('rows')} <input id="rows" type="number" min="2" max="30" value="${rows}"></label><label>${t('cols')} <input id="cols" type="number" min="2" max="30" value="${cols}"></label><button id="resize" class="subtle">应用</button></div>
+      <div class="dimensions"><strong>${t('dimensions')}</strong><label>${t('rows')} <input id="rows" type="number" min="2" max="30" value="${rows}"></label><label>${t('cols')} <input id="cols" type="number" min="2" max="30" value="${cols}"></label><label>${t('totalMines')} <input id="total-mines" type="number" min="0" max="${rows*cols}" value="${totalMines}"></label><button id="resize" class="subtle">应用</button></div>
       <div id="board" class="board" style="--cols:${cols}"></div>
       <div class="actions"><button id="solve" class="primary">${t('analyze')}</button><button id="zero" class="${zeroMode?'active':''}">${zeroMode?t('zeroOn'):t('zero')}</button><button id="example">${t('example')}</button><button id="clear">${t('clear')}</button></div>
       <p class="hint">${t('warning')}</p>
@@ -64,8 +64,8 @@ function buildBoard() {
     el.setAttribute('aria-label',`R${Math.floor(i/cols)+1} C${i%cols+1}`);
     el.title=`R${Math.floor(i/cols)+1} C${i%cols+1}`;
     el.value=values[i] === '.' ? '' : values[i];
-    el.addEventListener('input',()=>{ const v=el.value.toUpperCase(); el.value=/^[0-8F]?$/.test(v)?v:''; values[i]=el.value; clearMarks(); setMessage(t('edited')); });
-    el.addEventListener('click',()=>{ if(zeroMode && values[i]===''){ values[i]='0'; el.value='0'; clearMarks(); setMessage(t('edited')); } });
+    el.addEventListener('input',()=>{ const v=el.value.toUpperCase(); el.value=/^[0-8F]?$/.test(v)?v:''; values[i]=el.value; document.querySelector('#board').classList.add('stale'); setMessage(t('edited')); });
+    el.addEventListener('click',()=>{ if(zeroMode && values[i]===''){ values[i]='0'; el.value='0'; document.querySelector('#board').classList.add('stale'); setMessage(t('edited')); } });
     el.addEventListener('keydown',e=>{ const next=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='ArrowDown'?i+cols:e.key==='ArrowUp'?i-cols:-1; if(next>=0&&next<values.length){e.preventDefault();cells[next].focus();} });
     cells.push(el); board.append(el);
   }
@@ -75,13 +75,15 @@ function updateCounts(){document.querySelector('#unknown-count').textContent=val
 function clearMarks(){cells.forEach(c=>c.classList.remove('safe','mine','flagged',...Array.from({length:9},(_,i)=>'n'+i)));['safe-count','mine-count'].forEach(id=>document.querySelector('#'+id).textContent='0');document.querySelector('#lists').replaceChildren();lastResult=null;updateCounts();}
 function bindControls(){
   document.querySelector('#language').onclick=()=>{language=language==='zh'?'en':'zh';render();};
-  document.querySelector('#resize').onclick=()=>{const r=Number(document.querySelector('#rows').value),c=Number(document.querySelector('#cols').value);if(!Number.isInteger(r)||!Number.isInteger(c)||r<2||r>30||c<2||c>30){setMessage('Rows and columns must be between 2 and 30.',true);return;}if(!confirm(t('reset')))return;rows=r;cols=c;values=Array(rows*cols).fill('');render();};
+  document.querySelector('#resize').onclick=()=>{const r=Number(document.querySelector('#rows').value),c=Number(document.querySelector('#cols').value),m=Number(document.querySelector('#total-mines').value);if(!Number.isInteger(r)||!Number.isInteger(c)||r<2||r>30||c<2||c>30||!Number.isInteger(m)||m<0||m>r*c){setMessage('Rows and columns must be between 2 and 30.',true);return;}if(!confirm(t('reset')))return;rows=r;cols=c;totalMines=m;values=Array(rows*cols).fill('');render();};
   document.querySelector('#zero').onclick=()=>{zeroMode=!zeroMode;render();};
   document.querySelector('#solve').onclick=()=>{
     try{
-      const result=solveBoard(values,rows,cols);lastResult=result;
+      const result=solveBoard(values,rows,cols,totalMines);lastResult=result;document.querySelector('#board').classList.remove('stale');
       result.safe.forEach(i=>cells[i].classList.add('safe'));result.mines.forEach(i=>cells[i].classList.add('mine'));
       values.forEach((v,i)=>{if(v==='F')cells[i].classList.add('flagged');else if(/^[0-8]$/.test(v))cells[i].classList.add('n'+v);});
+      const safeSet=new Set(result.safe), mineSet=new Set(result.mines);
+      for(const i of result.safe){const around=neighbors(i,rows,cols);const known=around.every(j=>values[j]==='F'||/^[0-8]$/.test(values[j])||safeSet.has(j)||mineSet.has(j));if(known){const clue=around.filter(j=>values[j]==='F'||mineSet.has(j)).length;if(values[i]===''){values[i]=String(clue);cells[i].value=String(clue);cells[i].classList.add('n'+clue);}}}
       document.querySelector('#safe-count').textContent=result.safe.length;document.querySelector('#mine-count').textContent=result.mines.length;document.querySelector('#unknown-count').textContent=result.unresolved;
       document.querySelector('#status').textContent=result.incomplete.length?'Partial':'Analyzed';
       setMessage(result.incomplete.length?t('partial'):(result.safe.length||result.mines.length?t('found')(result.safe.length,result.mines.length):t('none')));
