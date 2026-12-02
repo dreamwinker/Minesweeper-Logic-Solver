@@ -7,7 +7,7 @@
 ## 在线体验与下载
 
 - **在线版：** [打开扫雷逻辑助手](https://dreamwinker.github.io/Minesweeper-Logic-Solver/)
-- **Android APK：** [下载最新版 APK](https://github.com/dreamwinker/Minesweeper-Logic-Solver/releases/latest/download/app-release.apk) · [全部发行版](https://github.com/dreamwinker/Minesweeper-Logic-Solver/releases)
+- **Android APK：** [下载签名 APK](https://github.com/dreamwinker/Minesweeper-Logic-Solver/raw/refs/heads/main/android/app/release/app-release.apk)
 
 ## 功能设计
 
@@ -39,37 +39,6 @@
 - **Android：** 使用 Capacitor 将 Web 构建产物封装进 Android WebView，并由 Gradle 构建原生应用。Android 原生工程由 Capacitor 生成，使用 Android Studio 管理、运行和签名。
 - **验证：** 使用 Node.js 内置测试运行器测试游戏逻辑和推理逻辑。
 
-## Android Studio：生成并安装签名 APK
-
-### 1. 准备 Android 工程
-
-在项目根目录打开终端，运行：
-
-~~~bash
-npm ci
-npm run build
-npx cap add android
-npx cap sync android
-npx cap open android
-~~~
-
-如果项目中已经存在 android/ 目录，跳过 npx cap add android；后续更新网页资源时，先运行 npm run build 和 npx cap sync android，再用 Android Studio 打开工程。
-
-### 2. 在 Android Studio 生成签名 APK
-
-1. 等待 Gradle 同步完成，并确认已安装 Android SDK。
-2. 选择 **Build > Generate Signed Bundle / APK**。
-3. 选择 **APK**，点击 **Next**，确认模块为 app。
-4. 在 **Key store path** 选择 **Create new**，创建 keystore 文件和密钥别名，填写密码及证书信息。
-5. 选择 **release** 构建变体，完成签名设置，然后点击 **Create**。
-6. 构建完成后，点击 Android Studio 通知中的 **Locate**。通常 APK 位于 android/app/build/outputs/apk/release/。
-
-### 3. 安装到手机
-
-将生成的 APK 传到 Android 手机上并打开安装。如果系统提示，允许当前文件管理器或浏览器安装未知来源应用。也可以把手机连接电脑，在 Android Studio 中运行应用。
-
-**请妥善保存 keystore 文件、别名和密码，并制作安全备份。** 后续更新必须使用相同应用 ID 和签名密钥，否则无法作为原应用直接覆盖安装。不要把 keystore 或密码提交到 Git。
-
 ## 本地开发与验证
 
 需要 Node.js 20 或更高版本。
@@ -98,7 +67,8 @@ npm run build
 ├── tests/            # 求解器和游戏逻辑测试
 ├── public/           # 静态资源
 ├── .github/workflows/ # Web 部署和 Android 构建流程
-├── android/          # Capacitor 生成的 Android Studio 工程
+├── android/          # Capacitor Android 工程
+│   └── app/release/app-release.apk  # 签名 APK
 ├── dist/             # Vite 生成的 Web 构建产物
 ├── capacitor.config.ts
 ├── package.json
@@ -106,3 +76,4 @@ npm run build
 ~~~
 
 android/ 和 dist/ 是生成目录；首次生成 Android 工程前，仓库可能尚无 android/ 目录。
+

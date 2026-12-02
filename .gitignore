@@ -9,3 +9,6 @@ local.properties
 android/.gradle/
 android/build/
 android/app/build/
+android/app/release/baselineProfiles/
+android/app/release/output-metadata.json
+
