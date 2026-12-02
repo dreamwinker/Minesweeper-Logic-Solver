@@ -48,5 +48,5 @@ test('rejects invalid total mine count', () => {
 test('rejects global mine totals that conflict with local clue deductions', () => {
   const b = Array(9).fill('');
   b[0] = '0';
-  assert.throws(() => solveBoard(b, 3, 3, 9), /global mine count marks every hidden cell/);
+  assert.throws(() => solveBoard(b, 3, 3, 8), /global mine count marks every hidden cell/);
 });
