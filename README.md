@@ -74,6 +74,3 @@ npm run build
 ├── package.json
 └── vite.config.js
 ~~~
-
-android/ 和 dist/ 是生成目录；首次生成 Android 工程前，仓库可能尚无 android/ 目录。
-
