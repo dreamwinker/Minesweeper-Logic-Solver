@@ -18,7 +18,6 @@ function placeMines(game, firstIndex) {
     [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
   }
   candidates.slice(0, game.totalMines).forEach(i => game.mines.add(i));
-  game.mines.forEach(i => game.mines.forEach(() => {}));
   for (let i = 0; i < game.numbers.length; i++)
     game.numbers[i] = neighbors(i, game.rows, game.cols).filter(j => game.mines.has(j)).length;
   game.started = true;
