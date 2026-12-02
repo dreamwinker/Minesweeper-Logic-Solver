@@ -5,7 +5,7 @@ test('does not call unconstrained cells safe', () => { const r = solveBoard(Arra
 
 test('supports rectangular boards', () => {
   const b = Array(4 * 5).fill('');
-  b[0] = '1'; b[1] = 'F'; b[5] = 'F';
+  b[0] = '3'; b[1] = 'F'; b[5] = 'F';
   const r = solveBoard(b, 4, 5);
   assert.ok(r.mines.includes(6));
 });
