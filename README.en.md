@@ -2,12 +2,14 @@
 
 An offline-first Minesweeper assistant and playable game. Enter clues to find guaranteed safe cells and mines, or start a complete game.
 
+The Android source includes Live Screen Reasoning, which highlights safe cells over the event board in sky blue. See the [Chinese setup guide](README-overlay.zh-CN.md) for permissions, limitations and build instructions.
+
 **Language:** [简体中文](README.md) · English
 
 ## Play and download
 
 - **Web app:** [Open Minesweeper Logic Solver](https://dreamwinker.github.io/Minesweeper-Logic-Solver/)
-- **Android APK:** [Download the signed APK](https://github.com/dreamwinker/Minesweeper-Logic-Solver/raw/refs/heads/main/android/app/release/app-release.apk)
+- **Historical Android APK:** [Download the original signed APK](https://github.com/dreamwinker/Minesweeper-Logic-Solver/raw/refs/heads/main/android/app/release/app-release.apk). It does not include Live Screen Reasoning. Build the new feature from source.
 
 ## Features
 
@@ -36,8 +38,8 @@ The solver enumerates valid mine assignments in connected frontier regions and c
 ## Technology
 
 - **Web:** Built with vanilla JavaScript, HTML, CSS, and Vite. The web app can run offline.
-- **Android:** Capacitor packages the web build in an Android WebView, with Gradle building the native app. Capacitor generates the Android project, which is managed, run, and signed in Android Studio.
-- **Verification:** Node.js's built-in test runner covers the game and solver logic.
+- **Android:** Capacitor packages the web build in an Android WebView. A native Java service handles screen capture, board recognition and overlays. Gradle builds the app.
+- **Verification:** Node.js tests cover web logic. JUnit and a desktop Java check cover Android reasoning and recognition.
 
 ## Local development
 
@@ -54,6 +56,8 @@ Run tests and build the production web app:
 npm test
 npm run build
 ~~~
+
+Android builds require JDK 21 and Android SDK 35. After building the web app, run `npx cap sync android`, then run `gradlew.bat assembleDebug testDebugUnitTest` from `android` on Windows. Release builds use the separate application ID `com.minesweeper.logicsolver.screen` and require your own signing key.
 
 ## Project structure
 
@@ -75,5 +79,5 @@ npm run build
 └── vite.config.js
 ~~~
 
-android/ and dist/ are generated directories. The repository may not contain android/ before the native project is first generated.
+The Android project is included in the repository. The `dist/` directory and copied web assets are generated during the build.
 

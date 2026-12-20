@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Minesweeper Logic Solver</string>
+    <string name="title_activity_main">Minesweeper Logic Solver</string>
+    <string name="package_name">com.minesweeper.logicsolver</string>
+    <string name="custom_url_scheme">com.minesweeper.logicsolver</string>
+</resources>

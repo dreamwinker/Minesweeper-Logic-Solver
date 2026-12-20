@@ -3,6 +3,10 @@ dist/
 .DS_Store
 *.log
 .env
+*.jks
+*.keystore
+*.p12
+*.dpapi
 local.properties
 .idea/
 .vscode/
