@@ -1,5 +1,7 @@
 # 扫雷逻辑助手
 
+Android 新增「实时屏幕推理」，可在雷区活动画面上用天蓝色标出推理出的安全格。使用方法与限制见 [实时屏幕推理指南](README-overlay.zh-CN.md)。
+
 一款离线优先的扫雷推理与游玩应用。它既可以根据你录入的线索推导确定安全格和地雷，也可以直接开始一局完整扫雷。
 
 **语言：** 中文（本页） · [English](README.en.md)
@@ -7,9 +9,15 @@
 ## 在线体验与下载
 
 - **在线版：** [打开扫雷逻辑助手](https://dreamwinker.github.io/Minesweeper-Logic-Solver/)
-- **Android APK：** [下载签名 APK](https://github.com/dreamwinker/Minesweeper-Logic-Solver/raw/refs/heads/main/android/app/release/app-release.apk)
+- **Android 历史版 APK：** [下载原版签名 APK](https://github.com/dreamwinker/Minesweeper-Logic-Solver/raw/refs/heads/main/android/app/release/app-release.apk)。此文件不包含实时屏幕推理；新功能可从本仓库源码构建。
 
 ## 功能设计
+
+### 实时屏幕推理（Android）
+
+- 授权悬浮窗与系统屏幕捕获后，在游戏画面上显示安全格。玩家自行点击和滑动。
+- 支持分段查看 9×9 棋盘，默认总雷数为 10。侧边面板默认位于左侧，可拖动、推理、重置和关闭。
+- 屏幕帧在设备内存中处理。识别受画面样式、遮挡和系统限制，详情见[使用指南](README-overlay.zh-CN.md)。
 
 ### 推理助手
 
@@ -36,12 +44,12 @@
 ## 技术方案
 
 - **Web：** 使用原生 JavaScript、HTML 和 CSS，通过 Vite 开发与构建；网页可离线运行。
-- **Android：** 使用 Capacitor 将 Web 构建产物封装进 Android WebView，并由 Gradle 构建原生应用。Android 原生工程由 Capacitor 生成，使用 Android Studio 管理、运行和签名。
-- **验证：** 使用 Node.js 内置测试运行器测试游戏逻辑和推理逻辑。
+- **Android：** 使用 Capacitor 封装 Web 页面，原生 Java 服务负责屏幕捕获、棋盘识别和悬浮提示。Gradle 构建应用。
+- **验证：** Node.js 测试网页逻辑，JUnit 和桌面 Java 检查覆盖 Android 推理与识别逻辑。
 
 ## 本地开发与验证
 
-需要 Node.js 20 或更高版本。
+需要 Node.js 20 或更高版本。Android 构建还需要 JDK 21 和 Android SDK 35。
 
 ~~~bash
 npm ci
@@ -55,6 +63,17 @@ npm test
 npm run build
 ~~~
 
+Windows PowerShell 下构建并检查 Android 调试包
+
+~~~powershell
+npx.cmd cap sync android
+.\tools\test-overlay.ps1
+Set-Location android
+.\gradlew.bat assembleDebug testDebugUnitTest
+~~~
+
+正式构建可运行 `gradlew.bat assembleRelease`。Gradle 默认生成未签名包，签名说明见[实时屏幕推理指南](README-overlay.zh-CN.md)。正式版应用 ID 为 `com.minesweeper.logicsolver.screen`，可与历史版本共存。
+
 ## 目录结构
 
 ~~~text
@@ -67,8 +86,10 @@ npm run build
 ├── tests/            # 求解器和游戏逻辑测试
 ├── public/           # 静态资源
 ├── .github/workflows/ # Web 部署和 Android 构建流程
-├── android/          # Capacitor Android 工程
+├── android/          # Android 工程及原生屏幕推理服务
 │   └── app/release/app-release.apk  # 签名 APK
+├── tools/            # 识别回归和签名脚本
+├── README-overlay.zh-CN.md # 实时屏幕推理指南
 ├── dist/             # Vite 生成的 Web 构建产物
 ├── capacitor.config.ts
 ├── package.json

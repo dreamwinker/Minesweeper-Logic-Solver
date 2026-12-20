@@ -1,6 +1,9 @@
 import { solveBoard, neighbors } from './solver.js';
 import { createGame, revealCell, toggleFlag } from './game.js';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import './style.css';
+
+const mineOverlay = registerPlugin('MineOverlay');
 
 const app = document.querySelector('#app');
 let rows = 9, cols = 9, totalMines = 10, values = Array(rows * cols).fill('');
@@ -20,7 +23,16 @@ function render() {
   <section class="panel"><div class="head"><div><h2>${t('board')}</h2><p>${mode==='assistant'?t('help'):t('gameHelp')}</p></div><span class="legend">🟩 ${t('safe')}　🟥 ${t('mines')}　⬛ ${t('unknown')}</span></div>
   <div class="dimensions"><strong>${t('dimensions')}</strong><label>${t('rows')} <input id="rows" type="number" min="2" max="30" value="${rows}"></label><label>${t('cols')} <input id="cols" type="number" min="2" max="30" value="${cols}"></label><label>${t('totalMines')} <input id="mine-total" type="number" min="1" max="${rows*cols-1}" value="${totalMines}"></label><button id="apply-settings" class="subtle">${t('apply')}</button><span id="game-status" class="pill"></span></div>
   <div id="board" class="board" style="--cols:${cols}"></div><p id="game-message" class="game-message" aria-live="polite">${mode==='play'?gameMessage:''}</p><div class="actions">${mode==='assistant'?`<button id="solve" class="primary">${t('analyze')}</button><button id="zero" class="${zeroMode?'active':''}">${zeroMode?t('zeroOn'):t('zero')}</button><button id="example">${t('example')}</button><button id="clear">${t('clear')}</button>`:`<button id="game-analyze" class="primary">${t('gameAnalyze')}</button><button id="new-game">${t('newGame')}</button>`}</div><p class="hint">${mode==='assistant'?t('warning'):t('gameHelp')}</p></section>
-  ${mode==='assistant'?`<section class="panel"><div class="head"><div><h2>${t('assistant')}</h2><p id="message" aria-live="polite">${t('ready')}</p></div><span id="status" class="pill">Ready</span></div><div class="stats"><div><small>${t('safe')}</small><strong id="safe-count" class="green">0</strong></div><div><small>${t('mines')}</small><strong id="mine-count" class="red">0</strong></div><div><small>${t('unknown')}</small><strong id="unknown-count">0</strong></div></div><div id="result-list" class="lists"></div></section><section class="panel"><h2>${t('how')}</h2><ol>${t('steps').map(s=>`<li>${s}</li>`).join('')}</ol></section>`:''}</main><div id="toast" role="status" aria-live="assertive"></div><footer>Offline · Android ready</footer>`;
+  ${mode==='assistant'?`<section class="panel"><div class="head"><div><h2>${t('assistant')}</h2><p id="message" aria-live="polite">${t('ready')}</p></div><span id="status" class="pill">Ready</span></div><div class="stats"><div><small>${t('safe')}</small><strong id="safe-count" class="green">0</strong></div><div><small>${t('mines')}</small><strong id="mine-count" class="red">0</strong></div><div><small>${t('unknown')}</small><strong id="unknown-count">0</strong></div></div><div id="result-list" class="lists"></div></section><section class="panel"><h2>${t('how')}</h2><ol>${t('steps').map(s=>`<li>${s}</li>`).join('')}</ol></section><section class="panel credit-panel"><h2>梦饮酒制作，欢迎star⭐</h2><p>${language==='zh'?'项目地址':'Project'}：<a id="repository-link" href="https://github.com/dreamwinker/Minesweeper-Logic-Solver" target="_blank" rel="noopener noreferrer">https://github.com/dreamwinker/Minesweeper-Logic-Solver</a></p></section>`:''}</main><div id="toast" role="status" aria-live="assertive"></div><footer>Offline · Android ready</footer>`;
+  if (Capacitor.isNativePlatform()) {
+    const button = document.createElement('button');
+    button.className = 'subtle';
+    button.textContent = language === 'zh' ? '实时屏幕推理' : 'Live screen reasoning';
+    button.onclick = () => mineOverlay.open().catch(() => toast('无法打开悬浮提示设置'));
+    document.querySelector('.top-controls').append(button);
+    const repositoryLink=document.querySelector('#repository-link');
+    if(repositoryLink) repositoryLink.onclick=e=>{e.preventDefault();mineOverlay.openRepository().catch(()=>toast('无法打开项目地址'));};
+  }
   buildBoard(); bindControls(); updateUnknown(); if (mode==='play' && game) drawGame();
 }
 
